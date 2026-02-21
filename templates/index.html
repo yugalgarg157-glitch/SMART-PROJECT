@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MalariaScope AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Orbitron:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='holo-lab-v2') }}" />
+  </head>
+  <body>
+    <div class="ambient-layer" aria-hidden="true">
+      <span class="particle" style="--x: 6%; --delay: 0s; --dur: 11s"></span>
+      <span class="particle" style="--x: 14%; --delay: 1.2s; --dur: 13s"></span>
+      <span class="particle" style="--x: 28%; --delay: 0.8s; --dur: 12.5s"></span>
+      <span class="particle" style="--x: 41%; --delay: 2.4s; --dur: 14s"></span>
+      <span class="particle" style="--x: 55%; --delay: 3.1s; --dur: 10.5s"></span>
+      <span class="particle" style="--x: 63%; --delay: 1.7s; --dur: 12.8s"></span>
+      <span class="particle" style="--x: 73%; --delay: 2.8s; --dur: 11.7s"></span>
+      <span class="particle" style="--x: 86%; --delay: 0.4s; --dur: 13.4s"></span>
+      <span class="particle" style="--x: 93%; --delay: 1.9s; --dur: 12.2s"></span>
+    </div>
+
+    <main class="lab-shell">
+      <header class="topbar panel">
+        <div class="brand">
+          <div class="brand-mark">+</div>
+          <div>
+            <p class="brand-title">MalariaScope AI</p>
+            <p class="brand-sub">Holographic Diagnostic Console</p>
+          </div>
+        </div>
+        <div id="health-pill" class="health-pill health-pill--checking">
+          <span class="health-dot"></span>
+          <span id="health-text">Checking server...</span>
+        </div>
+      </header>
+
+      <section class="hero-grid panel panel-hero tilt-surface">
+        <div class="hero-copy">
+          <p class="eyebrow">AI Hematology Lab</p>
+          <h1>3D Malaria Cell Intelligence Interface</h1>
+          <p>
+            Upload blood smear microscopy images and get animated, confidence-calibrated diagnostics for
+            <strong>Parasitized</strong> vs <strong>Uninfected</strong> cell states.
+          </p>
+
+          <div class="hero-stats">
+            <article class="stat-card">
+              <span>Mode</span>
+              <strong>Realtime</strong>
+            </article>
+            <article class="stat-card">
+              <span>Classifier</span>
+              <strong>Binary CNN</strong>
+            </article>
+            <article class="stat-card">
+              <span>Report</span>
+              <strong>JSON + UI</strong>
+            </article>
+          </div>
+        </div>
+
+        <div class="holo-stage-wrap">
+          <div id="holo-stage" class="holo-stage">
+            <div class="scan-ring ring-a"></div>
+            <div class="scan-ring ring-b"></div>
+            <div class="scan-ring ring-c"></div>
+
+            <figure class="cell-orb cell-orb--parasitized" aria-label="Parasitized cell">
+              <span class="parasite-dot dot-a"></span>
+              <span class="parasite-dot dot-b"></span>
+              <span class="parasite-dot dot-c"></span>
+              <figcaption>Parasitized</figcaption>
+            </figure>
+
+            <figure class="cell-orb cell-orb--uninfected" aria-label="Uninfected cell">
+              <span class="gloss"></span>
+              <figcaption>Uninfected</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard">
+        <article class="panel panel-upload tilt-surface">
+          <div class="panel-head">
+            <h2>Upload Sample</h2>
+            <p class="panel-tag">PNG / JPG / JPEG</p>
+          </div>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload blood cell image">
+            <input id="file-input" type="file" accept=".png,.jpg,.jpeg,image/*" hidden />
+            <p class="drop-title">Drop your microscopic image here</p>
+            <p class="drop-sub">or click to browse from your device</p>
+            <div class="drop-tags">
+              <span>Parasitized</span>
+              <span>Uninfected</span>
+              <span>Single Cell Crop</span>
+            </div>
+          </div>
+
+          <div class="preview-wrap">
+            <img id="preview-image" class="preview-image hidden" alt="Selected blood cell preview" />
+            <div id="preview-empty" class="preview-empty">No sample selected yet</div>
+          </div>
+
+          <p id="file-meta" class="file-meta">Waiting for image upload...</p>
+
+          <div class="actions">
+            <button id="analyze-btn" class="btn btn-primary" type="button" disabled>Analyze Sample</button>
+            <button id="clear-btn" class="btn btn-ghost" type="button">Clear</button>
+          </div>
+        </article>
+
+        <article class="panel panel-result tilt-surface">
+          <div class="panel-head">
+            <h2>Diagnostic Report</h2>
+            <button id="copy-btn" class="btn btn-small btn-ghost" type="button" disabled>Copy JSON</button>
+          </div>
+
+          <div id="result-card" class="result-card result-card--idle">
+            <div id="result-icon" class="result-icon">○</div>
+            <div>
+              <h3 id="result-title">Awaiting Analysis</h3>
+              <p id="result-note">Upload a sample and click Analyze Sample.</p>
+            </div>
+          </div>
+
+          <div class="metric-block">
+            <div class="metric-head">
+              <span>Confidence</span>
+              <strong id="confidence-text">0%</strong>
+            </div>
+            <div class="meter">
+              <div id="confidence-fill" class="meter-fill"></div>
+            </div>
+          </div>
+
+          <div class="prob-grid">
+            <div class="prob-item">
+              <div class="prob-head">
+                <span>Parasitized</span>
+                <strong id="para-val">0%</strong>
+              </div>
+              <div class="mini-meter"><div id="para-fill" class="mini-fill mini-fill--danger"></div></div>
+            </div>
+            <div class="prob-item">
+              <div class="prob-head">
+                <span>Uninfected</span>
+                <strong id="uninf-val">0%</strong>
+              </div>
+              <div class="mini-meter"><div id="uninf-fill" class="mini-fill mini-fill--safe"></div></div>
+            </div>
+          </div>
+
+          <dl class="details">
+            <div>
+              <dt>Model</dt>
+              <dd id="model-val">-</dd>
+            </div>
+            <div>
+              <dt>Processing</dt>
+              <dd id="time-val">-</dd>
+            </div>
+            <div>
+              <dt>Timestamp</dt>
+              <dd id="timestamp-val">-</dd>
+            </div>
+            <div>
+              <dt>Image Quality</dt>
+              <dd id="quality-val">-</dd>
+            </div>
+          </dl>
+
+          <p class="disclaimer">
+            This AI tool supports malaria screening workflow only. Final diagnosis must be verified by qualified
+            healthcare professionals.
+          </p>
+        </article>
+      </section>
+
+      <section class="panel history-panel tilt-surface">
+        <div class="panel-head">
+          <h2>Recent Predictions</h2>
+          <button id="clear-history-btn" class="btn btn-small btn-ghost" type="button">Clear History</button>
+        </div>
+        <ul id="history-list" class="history-list">
+          <li class="history-empty">No predictions yet.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      const HISTORY_KEY = "malaria_prediction_history_v1";
+      const MAX_HISTORY = 6;
+
+      const elements = {
+        healthPill: document.getElementById("health-pill"),
+        healthText: document.getElementById("health-text"),
+        dropzone: document.getElementById("dropzone"),
+        fileInput: document.getElementById("file-input"),
+        fileMeta: document.getElementById("file-meta"),
+        previewImage: document.getElementById("preview-image"),
+        previewEmpty: document.getElementById("preview-empty"),
+        analyzeBtn: document.getElementById("analyze-btn"),
+        clearBtn: document.getElementById("clear-btn"),
+        copyBtn: document.getElementById("copy-btn"),
+        clearHistoryBtn: document.getElementById("clear-history-btn"),
+        resultCard: document.getElementById("result-card"),
+        resultIcon: document.getElementById("result-icon"),
+        resultTitle: document.getElementById("result-title"),
+        resultNote: document.getElementById("result-note"),
+        confidenceText: document.getElementById("confidence-text"),
+        confidenceFill: document.getElementById("confidence-fill"),
+        paraVal: document.getElementById("para-val"),
+        uninfVal: document.getElementById("uninf-val"),
+        paraFill: document.getElementById("para-fill"),
+        uninfFill: document.getElementById("uninf-fill"),
+        modelVal: document.getElementById("model-val"),
+        timeVal: document.getElementById("time-val"),
+        timestampVal: document.getElementById("timestamp-val"),
+        qualityVal: document.getElementById("quality-val"),
+        historyList: document.getElementById("history-list"),
+      };
+
+      const state = {
+        selectedFile: null,
+        previewUrl: null,
+        lastResult: null,
+        history: [],
+      };
+
+      function clampPercent(value) {
+        return Math.max(0, Math.min(100, Number(value || 0)));
+      }
+
+      function formatSize(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function setHealth(mode, text) {
+        elements.healthPill.className = `health-pill health-pill--${mode}`;
+        elements.healthText.textContent = text;
+      }
+
+      async function refreshHealth() {
+        setHealth("checking", "Checking server...");
+        try {
+          const res = await fetch("/health");
+          const data = await res.json();
+          if (!res.ok || data.status !== "running") {
+            setHealth("offline", "Server unavailable");
+            return;
+          }
+          if (data.model_loaded) {
+            setHealth("online", "System ready");
+          } else {
+            setHealth("warn", "Server on, model missing");
+          }
+        } catch {
+          setHealth("offline", "Server unavailable");
+        }
+      }
+
+      function setResultState(type, title, note) {
+        elements.resultCard.className = `result-card result-card--${type}`;
+        elements.resultTitle.textContent = title;
+        elements.resultNote.textContent = note;
+        const iconMap = {
+          idle: "○",
+          loading: "◔",
+          safe: "✓",
+          danger: "!",
+          error: "×",
+        };
+        elements.resultIcon.textContent = iconMap[type] || "○";
+      }
+
+      function resetMetrics() {
+        elements.confidenceText.textContent = "0%";
+        elements.confidenceFill.style.width = "0%";
+        elements.paraVal.textContent = "0%";
+        elements.uninfVal.textContent = "0%";
+        elements.paraFill.style.width = "0%";
+        elements.uninfFill.style.width = "0%";
+        elements.modelVal.textContent = "-";
+        elements.timeVal.textContent = "-";
+        elements.timestampVal.textContent = "-";
+        elements.qualityVal.textContent = "-";
+      }
+
+      function setFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+          setResultState("error", "Invalid File", "Please upload a PNG/JPG/JPEG image.");
+          return;
+        }
+
+        state.selectedFile = file;
+        elements.fileMeta.textContent = `${file.name} • ${formatSize(file.size)}`;
+        elements.analyzeBtn.disabled = false;
+
+        if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+        state.previewUrl = URL.createObjectURL(file);
+        elements.previewImage.src = state.previewUrl;
+        elements.previewImage.classList.remove("hidden");
+        elements.previewEmpty.classList.add("hidden");
+      }
+
+      function clearSelection() {
+        state.selectedFile = null;
+        state.lastResult = null;
+        elements.fileInput.value = "";
+        elements.fileMeta.textContent = "Waiting for image upload...";
+        elements.analyzeBtn.disabled = true;
+        elements.copyBtn.disabled = true;
+        if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+        state.previewUrl = null;
+        elements.previewImage.src = "";
+        elements.previewImage.classList.add("hidden");
+        elements.previewEmpty.classList.remove("hidden");
+        setResultState("idle", "Awaiting Analysis", "Upload a sample and click Analyze Sample.");
+        resetMetrics();
+      }
+
+      function setLoading(isLoading) {
+        elements.analyzeBtn.disabled = isLoading || !state.selectedFile;
+        elements.clearBtn.disabled = isLoading;
+        elements.copyBtn.disabled = isLoading || !state.lastResult;
+        elements.analyzeBtn.textContent = isLoading ? "Analyzing..." : "Analyze Sample";
+      }
+
+      function saveHistory() {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+      }
+
+      function loadHistory() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+          state.history = Array.isArray(parsed) ? parsed : [];
+        } catch {
+          state.history = [];
+        }
+      }
+
+      function renderHistory() {
+        if (!state.history.length) {
+          elements.historyList.innerHTML = '<li class="history-empty">No predictions yet.</li>';
+          return;
+        }
+
+        elements.historyList.innerHTML = state.history
+          .map((item) => {
+            const tone = item.prediction === "Parasitized" ? "danger" : "safe";
+            return `
+              <li class="history-item history-item--${tone}">
+                <div class="history-top">
+                  <strong>${item.prediction.toUpperCase()}</strong>
+                  <span>${item.confidence}%</span>
+                </div>
+                <p>${item.fileName}</p>
+                <small>${item.timestamp}</small>
+              </li>
+            `;
+          })
+          .join("");
+      }
+
+      function addHistoryEntry(data) {
+        state.history.unshift({
+          prediction: data.prediction,
+          confidence: Number(data.confidence).toFixed(2),
+          timestamp: data.timestamp || new Date().toLocaleString(),
+          fileName: state.selectedFile ? state.selectedFile.name : "Unknown file",
+        });
+        state.history = state.history.slice(0, MAX_HISTORY);
+        saveHistory();
+        renderHistory();
+      }
+
+      function renderPrediction(data) {
+        const isParasitized = data.prediction === "Parasitized";
+        const confidence = clampPercent(data.confidence);
+        const parasitized = clampPercent(data.details?.parasitized_probability);
+        const uninfected = clampPercent(data.details?.uninfected_probability);
+
+        if (isParasitized) {
+          setResultState("danger", "PARASITIZED", "Malaria parasites detected. Medical review required.");
+        } else {
+          setResultState("safe", "UNINFECTED", "No malaria parasites detected in this sample.");
+        }
+
+        elements.confidenceText.textContent = `${confidence.toFixed(2)}%`;
+        elements.confidenceFill.style.width = `${confidence}%`;
+
+        elements.paraVal.textContent = `${parasitized.toFixed(2)}%`;
+        elements.uninfVal.textContent = `${uninfected.toFixed(2)}%`;
+        elements.paraFill.style.width = `${parasitized}%`;
+        elements.uninfFill.style.width = `${uninfected}%`;
+
+        elements.modelVal.textContent = data.model || "N/A";
+        elements.timeVal.textContent = data.processing_time ? `${data.processing_time}s` : "N/A";
+        elements.timestampVal.textContent = data.timestamp || "N/A";
+        elements.qualityVal.textContent = data.image_quality || "N/A";
+
+        state.lastResult = data;
+        elements.copyBtn.disabled = false;
+        addHistoryEntry(data);
+      }
+
+      async function analyzeSample() {
+        if (!state.selectedFile) {
+          setResultState("error", "No Image Selected", "Please upload an image first.");
+          return;
+        }
+
+        setLoading(true);
+        setResultState("loading", "Analyzing Sample", "Model inference in progress...");
+
+        const fd = new FormData();
+        fd.append("file", state.selectedFile);
+
+        try {
+          const response = await fetch("/predict", { method: "POST", body: fd });
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            setResultState("error", "Analysis Failed", data.error || "Prediction could not be completed.");
+            return;
+          }
+
+          renderPrediction(data);
+        } catch {
+          setResultState("error", "Server Error", "Unable to reach prediction endpoint.");
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      function setup3DMotion() {
+        const stage = document.getElementById("holo-stage");
+        if (stage) {
+          stage.addEventListener("mousemove", (e) => {
+            const r = stage.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            const tiltX = (px - 0.5) * 14;
+            const tiltY = (py - 0.5) * -12;
+            stage.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+            stage.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+          });
+          stage.addEventListener("mouseleave", () => {
+            stage.style.setProperty("--tilt-x", "0deg");
+            stage.style.setProperty("--tilt-y", "0deg");
+          });
+        }
+
+        const surfaces = document.querySelectorAll(".tilt-surface");
+        surfaces.forEach((el) => {
+          el.addEventListener("mousemove", (e) => {
+            const r = el.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            const rx = (py - 0.5) * -4;
+            const ry = (px - 0.5) * 5;
+            el.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+            el.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+          });
+          el.addEventListener("mouseleave", () => {
+            el.style.setProperty("--rx", "0deg");
+            el.style.setProperty("--ry", "0deg");
+          });
+        });
+      }
+
+      function setupDropzone() {
+        const stopDefaults = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        };
+
+        ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
+          elements.dropzone.addEventListener(eventName, stopDefaults);
+        });
+
+        ["dragenter", "dragover"].forEach((eventName) => {
+          elements.dropzone.addEventListener(eventName, () => {
+            elements.dropzone.classList.add("dropzone--active");
+          });
+        });
+
+        ["dragleave", "drop"].forEach((eventName) => {
+          elements.dropzone.addEventListener(eventName, () => {
+            elements.dropzone.classList.remove("dropzone--active");
+          });
+        });
+
+        elements.dropzone.addEventListener("drop", (e) => {
+          const file = e.dataTransfer.files?.[0];
+          if (file) setFile(file);
+        });
+
+        elements.dropzone.addEventListener("click", () => elements.fileInput.click());
+        elements.dropzone.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            elements.fileInput.click();
+          }
+        });
+
+        elements.fileInput.addEventListener("change", () => {
+          const file = elements.fileInput.files?.[0];
+          if (file) setFile(file);
+        });
+      }
+
+      elements.analyzeBtn.addEventListener("click", analyzeSample);
+      elements.clearBtn.addEventListener("click", clearSelection);
+      elements.clearHistoryBtn.addEventListener("click", () => {
+        state.history = [];
+        saveHistory();
+        renderHistory();
+      });
+
+      elements.copyBtn.addEventListener("click", async () => {
+        if (!state.lastResult) return;
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(state.lastResult, null, 2));
+          const previous = elements.copyBtn.textContent;
+          elements.copyBtn.textContent = "Copied";
+          setTimeout(() => {
+            elements.copyBtn.textContent = previous;
+          }, 1200);
+        } catch {
+          elements.copyBtn.textContent = "Copy Failed";
+        }
+      });
+
+      setupDropzone();
+      setup3DMotion();
+      loadHistory();
+      renderHistory();
+      refreshHealth();
+      setInterval(refreshHealth, 20000);
+    </script>
+  </body>
+</html>
